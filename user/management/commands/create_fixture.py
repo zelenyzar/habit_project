@@ -54,4 +54,4 @@ class Command(BaseCommand):
             duration_minutes=2,
         )
 
-        self.stdout.write(self.style.SUCCESS(f"Создано пользователей: 2, привычек: 3"))
+        self.stdout.write(self.style.SUCCESS("Создано пользователей: 2, привычек: 3"))
