@@ -115,10 +115,15 @@ class Habit(models.Model):
                 )
 
             if self.related_habit is not None and self._strip_reward(self.reward):
+                msg = (
+                    "Нельзя указывать и связанную привычку, "
+                    "и вознаграждение одновременно. "
+                    "Выберите что-то одно."
+                )
                 raise ValidationError(
                     {
-                        "related_habit": "Нельзя указывать и связанную привычку, и вознаграждение одновременно. Выберите что-то одно.",
-                        "reward": "Нельзя указывать и связанную привычку, и вознаграждение одновременно. Выберите что-то одно.",
+                        "related_habit": msg,
+                        "reward": msg,
                     }
                 )
 
