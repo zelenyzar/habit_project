@@ -48,6 +48,7 @@ jobs:
           PASSWORD: test_pass
           HOST: localhost
           PORT: 5432
+          SECRET_KEY: ci-test-secret-key
         run: python manage.py test
 
   build:
