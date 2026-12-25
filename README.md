@@ -11,6 +11,10 @@
 8. Настройка CI/CD и деплой на сервер
 
 ## Описание проекта
+Проект запускается локально одной командой `docker compose up -d --build`
+и автоматически разворачивается на удалённом сервере через GitHub Actions
+(push в `main`).
+
 Habit Tracker — веб‑сервис для отслеживания привычек. Пользователь создаёт привычки с указанием
 действия, места, времени, периодичности и длительности. Для приятных привычек можно задать
 вознаграждение или связать с другой приятной привычкой. Система отправляет напоминания в Telegram по
@@ -39,9 +43,14 @@ Habit Tracker — веб‑сервис для отслеживания прив
     ```bash
     pip install -r requirements.txt
     ```
-4. Создайте файл `.env` рядом с `manage.py` и заполните переменные окружения: 
-`SECRET_KEY`, `DEBUG`, данные подключения к PostgreSQL (`NAME`, `USER`, `PASSWORD`, `HOST`, `PORT`), 
+4. Скопируйте файл-шаблон `.env.sample` в `.env` рядом с `manage.py` и заполните переменные окружения:
+`SECRET_KEY`, `DEBUG`, данные подключения к PostgreSQL (`NAME`, `USER`, `PASSWORD`, `HOST`, `PORT`),
 `TG_TOKEN`, `ALLOWED_HOSTS`.
+
+    ```bash
+    cp .env.sample .env      # Linux/macOS
+    copy .env.sample .env    # Windows (CMD/PowerShell)
+    ```
 5. Примените миграции:
     ```bash
     python manage.py migrate
@@ -50,6 +59,29 @@ Habit Tracker — веб‑сервис для отслеживания прив
     ```bash
     python manage.py csu
     ```
+   
+### Запуск через Docker (одна команда)
+
+Проект полностью работает в контейнерах (web, PostgreSQL, Redis, Celery worker,
+celery-beat, Telegram-бот, nginx). После создания `.env` запустите:
+
+```bash
+docker compose up -d --build
+```
+
+При старте автоматически применяются миграции, поднимаются все сервисы,
+сайт доступен на http://127.0.0.1/ (порт 80 через nginx).
+Суперпользователя создайте командой:
+
+```bash
+docker compose exec web python manage.py createsuperuser
+```
+
+Остановить и удалить всё вместе с данными:
+
+```bash
+docker compose down -v
+```
 
 ## Использование проекта:
 1. Запустите Redis (брокер сообщений для Celery):
@@ -134,6 +166,7 @@ Habit Tracker — веб‑сервис для отслеживания прив
 ```bash
 docker --version        # Docker version 29.10.2
 docker compose version  # Docker Compose v5.8.1
+```
 
 Для SSH-доступа из CI на сервере сгенерирована пара ключей:
 
