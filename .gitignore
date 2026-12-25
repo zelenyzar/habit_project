@@ -216,7 +216,12 @@ marimo/_lsp/
 __marimo__/
 
 # Streamlit
-.streamlit/secrets.toml. i d e a /
+.streamlit/secrets.toml
+.idea/
+
+# Django collected assets and user uploads
+static/
+media/
 
 db.ini
 
