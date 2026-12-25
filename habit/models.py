@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import models
+from habit.validators import validate_duration, validate_periodicity
 
 User = get_user_model()
 
@@ -44,6 +45,7 @@ class Habit(models.Model):
     periodicity = models.PositiveSmallIntegerField(
         "Периодичность (в днях)",
         default=1,
+        validators=[validate_periodicity],
     )
 
     reward = models.CharField(
@@ -55,6 +57,7 @@ class Habit(models.Model):
 
     duration_minutes = models.PositiveSmallIntegerField(
         "Время на выполнение (мин)",
+        validators=[validate_duration],
     )
 
     is_public = models.BooleanField(
@@ -86,13 +89,6 @@ class Habit(models.Model):
 
     def clean(self):
         super().clean()
-
-        if self.duration_minutes > 2:
-            raise ValidationError(
-                {
-                    "duration_minutes": "Время выполнения не должно превышать 120 секунд (2 минуты)."
-                }
-            )
 
         if self.is_pleasant:
             if self._strip_reward(self.reward):
