@@ -67,14 +67,12 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     steps:
       - name: Deploy to server via SSH
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_KEY }}
-          script: |
-            cd /home/<имя_пользователя>/drf
-            git pull origin main
-            docker compose down
-            docker compose up -d --build
-            docker compose exec -T web python manage.py migrate
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/ci_deploy
+          chmod 600 ~/.ssh/ci_deploy
+          ssh -i ~/.ssh/ci_deploy -o IdentitiesOnly=yes \
+            ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} \
+            'cd /home/deploy/drf && git pull origin main && docker compose down && docker compose up -d --build && docker compose exec -T web python manage.py migrate'
+  
